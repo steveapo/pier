@@ -1,0 +1,64 @@
+# CI — typecheck, test, build on every PR + push to main.
+#
+# Single OS (ubuntu-latest) because pier's runtime dependencies (lsof,
+# ps, pgrep) are present on every Linux runner. macOS-specific paths
+# (osascript notifications, native folder picker) aren't exercised here
+# but their typecheck IS covered. macOS runner gets added when we have
+# tests that actually depend on it.
+#
+# Two Node versions (18 LTS minimum + 20 current). If we need to drop
+# 18 later, bump the minimum in package.json `engines.node`.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [18.x, 20.x]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: pnpm
+
+      - name: Install dependencies
+        # --ignore-scripts skips the `prepare` build (we run it explicitly
+        # below) so we don't waste time building twice on the install step.
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Test
+        run: pnpm test
+
+      - name: Build
+        run: pnpm build
+
+      - name: Verify tarball
+        # `pnpm pack` produces the same tarball `pnpm publish` would
+        # upload. Failing here catches `files` whitelist mistakes
+        # (forgotten dist/, leaked src/, etc.) BEFORE someone publishes.
+        run: |
+          pnpm pack --pack-destination /tmp
+          tar -tzf /tmp/steveapo-pier-*.tgz | sort

@@ -1,0 +1,74 @@
+{
+  "name": "@steveapo/pier",
+  "version": "0.1.0",
+  "description": "TUI dashboard for local dev servers — auto-discovers, stops, restarts, tails logs, captures errors, auto-stops idle servers.",
+  "type": "module",
+  "license": "MIT",
+  "author": {
+    "name": "Stavros Apostolou",
+    "url": "https://github.com/steveapo"
+  },
+  "homepage": "https://github.com/steveapo/pier#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/steveapo/pier.git"
+  },
+  "bugs": {
+    "url": "https://github.com/steveapo/pier/issues"
+  },
+  "keywords": [
+    "cli",
+    "tui",
+    "ink",
+    "dev-server",
+    "dashboard",
+    "developer-tools",
+    "nextjs",
+    "vite",
+    "localhost",
+    "process-manager",
+    "macos"
+  ],
+  "bin": {
+    "pier": "./bin/pier.js"
+  },
+  "files": [
+    "bin/pier.js",
+    "dist",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "dev": "node ./bin/pier-dev.js",
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "pnpm run typecheck && pnpm run build",
+    "prepare": "node -e \"process.exit(require('fs').existsSync('src') ? 0 : 1)\" && tsup || exit 0",
+    "test": "node --import tsx/esm --test tests/*.test.ts"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=18.17"
+  },
+  "os": [
+    "darwin",
+    "linux"
+  ],
+  "dependencies": {
+    "execa": "^9.5.1",
+    "ink": "^5.1.0",
+    "ink-text-input": "^6.0.0",
+    "react": "^18.3.1",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^18.3.12",
+    "tsup": "^8.3.5",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}
